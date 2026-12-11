@@ -63,6 +63,10 @@ class OrnsteinUhlenbeck:
             return self.sigma**2 * decay / (2.0 * self.alpha)
         return self.sigma**2 * quotient
 
+    def conditional_mean(self, value: float, step: float) -> float:
+        """Mean 1 step after value, mu + (value - mu) exp(-alpha t)."""
+        return self.mu + (value - self.mu) * math.exp(-self.alpha * step)
+
 
 @dataclass(frozen=True)
 class GeneralLinear:
@@ -86,6 +90,10 @@ class GeneralLinear:
         if math.isinf(quotient):
             return self.sigma**2 * growth / (2.0 * self.mu)
         return self.sigma**2 * quotient
+
+    def conditional_mean(self, value: float, step: float) -> float:
+        """Mean 1 step after value, value exp(mu t)."""
+        return value * math.exp(self.mu * step)
 
 
 @dataclass(frozen=True)
@@ -1038,6 +1046,10 @@ def expected_values() -> dict[str, ExpectedValue]:
     values["OrnsteinUhlenbeckModelTest.getConditionalVarianceSubnormalProductTest"] = (
         small_sigma_alpha_model.conditional_variance(1.0)
     )
+    fractional_step_alpha_model = OrnsteinUhlenbeck(mu=0.5, alpha=0.3, sigma=0.1)
+    values["OrnsteinUhlenbeckModelTest.CoreEquationFractionalStepMeanTest"] = (
+        fractional_step_alpha_model.conditional_mean(2.0, 0.5)
+    )
 
     values["HittingTimeOrnsteinUhlenbeckTest.hittingTimeCoreOutputTest"] = hitting_time_core(
         0.3, model=slow_model
@@ -1090,6 +1102,10 @@ def expected_values() -> dict[str, ExpectedValue]:
     small_sigma_mu_model = GeneralLinear(mu=1e-300, sigma=1e-10)
     values["GeneralLinearModelTest.GetConditionalVarianceSubnormalProductTest"] = (
         small_sigma_mu_model.conditional_variance(1.0)
+    )
+    fractional_step_mu_model = GeneralLinear(mu=0.5, sigma=0.1)
+    values["GeneralLinearModelTest.CoreEquationFractionalStepMeanTest"] = (
+        fractional_step_mu_model.conditional_mean(2.0, 0.5)
     )
 
     entry_sums = ornstein_uhlenbeck_sums([0.5, 0.25, 0.5, 0.75, 1.5, 0.5])

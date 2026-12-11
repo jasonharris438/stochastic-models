@@ -184,6 +184,18 @@ TEST(GeneralLinearValidationTest, simulateRejectsInvalidStep) {
   }
 }
 /**
+ * @test The drift over a step of 0.5 must equal the closed-form mean
+ * x * exp(mu t). With a noise of 0 the step returns that mean alone.
+ */
+TEST(GeneralLinearModelTest, CoreEquationFractionalStepMeanTest) {
+  const GeneralLinearModel model(0.5, 0.1);
+  const double expected_mean = expected::general_linear_model_test::
+      core_equation_fractional_step_mean_test;
+  EXPECT_NEAR(
+      model.coreEquation(2.0, 0.0, 0.5), expected_mean, 1e-12 * expected_mean
+  ) << "GeneralLinearModel drift is off for a step of 0.5.";
+}
+/**
  * @test Per-step sample variance of simulated residuals must match the
  * closed-form conditional variance for the steps 0.5, 1 and 3. Tolerance 10%
  * (~10 standard errors of a variance estimate at n = 20000).

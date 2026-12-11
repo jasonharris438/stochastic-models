@@ -34,10 +34,11 @@ type_conversion.cpp
 
 # EXPORT_NAME pairs with the StochasticModels:: namespace, so the exported
 # target is StochasticModels::StochasticModels.
+# A minor version can break the ABI while the major version is 0.
 set_target_properties(stochastic_models PROPERTIES
     EXPORT_NAME StochasticModels
     VERSION ${PROJECT_VERSION}
-    SOVERSION 0
+    SOVERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
 )
 
 # In the export, so consumers on an older standard get one clear diagnostic.
